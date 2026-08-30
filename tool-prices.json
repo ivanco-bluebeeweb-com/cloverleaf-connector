@@ -1,0 +1,11 @@
+{
+  "connect_cloverleaf": 0,
+  "disconnect_cloverleaf": 0,
+  "get_org_health_report": 40,
+  "get_organization": 8,
+  "get_team": 8,
+  "get_user": 8,
+  "list_connections": 0,
+  "list_teams": 8,
+  "list_users": 8
+}

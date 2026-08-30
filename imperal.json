@@ -1,0 +1,691 @@
+{
+  "manifest_schema_version": 3,
+  "sdk_version": "5.13.1",
+  "app_id": "cloverleaf-connector",
+  "version": "0.1.0",
+  "name": "Cloverleaf",
+  "description": "Connect your own Cloverleaf (cloverleaf.me) organization via the OIDC client_id/client_secret issued by Cloverleaf's engineer team -- read the organization profile, its users and teams, plus a one-glance org health report.",
+  "icon": "icon.svg",
+  "actions_explicit": true,
+  "system": false,
+  "capabilities": [
+    "cloverleaf:read"
+  ],
+  "tools": [
+    {
+      "name": "connect_cloverleaf",
+      "description": "Connect a Cloverleaf (cloverleaf.me) organization by saving the OIDC client_id/client_secret issued by Cloverleaf's engineer team, after exchanging them for a token and reading the organization to verify.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "A friendly name for this organization, e.g. 'Acme HR org'.",
+            "title": "Label",
+            "type": "string"
+          },
+          "client_id": {
+            "description": "OIDC client_id issued by Cloverleaf's engineer team.",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "client_secret": {
+            "description": "OIDC client_secret from the same email as the client_id.",
+            "title": "Client Secret",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "client_secret"
+        ],
+        "title": "ConnectCloverleafParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "connection_id": {
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "organization_name": {
+            "default": "",
+            "title": "Organization Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connected",
+          "connection_id",
+          "label"
+        ],
+        "title": "ConnectCloverleafResult",
+        "type": "object"
+      },
+      "event": "cloverleaf.connection.created",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    },
+    {
+      "name": "list_connections",
+      "description": "List the connected Cloverleaf organizations — label and masked client_id; the client_secret is never shown.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ConnectionIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "ConnectionRecord": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "client_id_masked": {
+                "title": "Client Id Masked",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "client_id_masked"
+            ],
+            "title": "ConnectionRecord",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/$defs/ConnectionRecord"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "connections",
+          "count"
+        ],
+        "title": "ConnectionList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    },
+    {
+      "name": "disconnect_cloverleaf",
+      "description": "Disconnect a Cloverleaf organization: deletes the saved client_id/client_secret from Imperal. Nothing in Cloverleaf itself is changed; the credentials stay valid until Cloverleaf's team revokes them.",
+      "action_type": "destructive",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ConnectionIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "connection_id": {
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "connection_id"
+        ],
+        "title": "DeleteResult",
+        "type": "object"
+      },
+      "event": "cloverleaf.connection.deleted",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    },
+    {
+      "name": "get_organization",
+      "description": "Read the connected Cloverleaf organization's own profile (name and whatever the public API returns) -- the documented GET /public-api/v1/organization endpoint.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ConnectionIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "raw": {
+            "additionalProperties": true,
+            "title": "Raw",
+            "type": "object"
+          }
+        },
+        "title": "OrganizationRecord",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    },
+    {
+      "name": "list_users",
+      "description": "List users in the connected Cloverleaf organization (same public-api surface as the documented organization endpoint), with optional free-text filtering.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Max users to return (1-200).",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Optional free-text filter applied to the returned users (name/email).",
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "title": "ListUsersParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "UserRecord": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Email"
+              },
+              "raw": {
+                "additionalProperties": true,
+                "title": "Raw",
+                "type": "object"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "title": "UserRecord",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "users": {
+            "items": {
+              "$ref": "#/$defs/UserRecord"
+            },
+            "title": "Users",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "users",
+          "count"
+        ],
+        "title": "UserList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    },
+    {
+      "name": "get_user",
+      "description": "Read one Cloverleaf user in full by id.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "Cloverleaf user id from list_users.",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "UserIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Email"
+          },
+          "raw": {
+            "additionalProperties": true,
+            "title": "Raw",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "UserRecord",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    },
+    {
+      "name": "list_teams",
+      "description": "List teams in the connected Cloverleaf organization.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Max teams to return (1-200).",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "ListTeamsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "TeamRecord": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "member_count": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Member Count"
+              },
+              "raw": {
+                "additionalProperties": true,
+                "title": "Raw",
+                "type": "object"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "title": "TeamRecord",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "teams": {
+            "items": {
+              "$ref": "#/$defs/TeamRecord"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "teams",
+          "count"
+        ],
+        "title": "TeamList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    },
+    {
+      "name": "get_team",
+      "description": "Read one Cloverleaf team in full by id.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "team_id": {
+            "description": "Cloverleaf team id from list_teams.",
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "TeamIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "member_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Member Count"
+          },
+          "raw": {
+            "additionalProperties": true,
+            "title": "Raw",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "TeamRecord",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    },
+    {
+      "name": "get_org_health_report",
+      "description": "Value-add report: one-glance Cloverleaf org health snapshot -- organization name, user count, team count, and whether the saved credentials still work, in a single call.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "scan_limit": {
+            "default": 200,
+            "description": "How many users/teams to scan for the report (10-500).",
+            "maximum": 500,
+            "minimum": 10,
+            "title": "Scan Limit",
+            "type": "integer"
+          }
+        },
+        "title": "ReportParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "organization_name": {
+            "default": "",
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "user_count": {
+            "default": 0,
+            "title": "User Count",
+            "type": "integer"
+          },
+          "team_count": {
+            "default": 0,
+            "title": "Team Count",
+            "type": "integer"
+          },
+          "token_live": {
+            "default": false,
+            "title": "Token Live",
+            "type": "boolean"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "title": "OrgHealthReport",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "cloverleaf"
+    }
+  ],
+  "signals": [],
+  "schedules": [],
+  "required_scopes": [],
+  "icon_size_bytes": 1276,
+  "lifecycle": {
+    "health_check": {
+      "interval_sec": 60
+    }
+  },
+  "secrets": [
+    {
+      "name": "cloverleaf_connections",
+      "description": "JSON array of saved Cloverleaf connections (label + OIDC client_id/client_secret).",
+      "required": false,
+      "write_mode": "extension",
+      "max_bytes": 65536,
+      "scope": "user",
+      "rotation_hint_days": 365
+    }
+  ],
+  "panels": [
+    {
+      "panel_id": "secrets",
+      "slot": "right",
+      "title": "Secrets",
+      "tree": {},
+      "icon": "KeyRound",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "cloverleaf_connect",
+      "slot": "left",
+      "title": "Cloverleaf",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "cloverleaf_settings",
+      "slot": "center",
+      "title": "Cloverleaf settings",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "cloverleaf_secrets",
+      "slot": "right",
+      "title": "Cloverleaf secrets",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    }
+  ]
+}
