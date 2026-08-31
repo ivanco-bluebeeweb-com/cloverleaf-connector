@@ -61,11 +61,11 @@ async def get_organization(ctx, params: ConnectionIdParams) -> ActionResult:
     body = data.get("data") if isinstance(data, dict) and isinstance(data.get("data"), dict) else data
     if not isinstance(body, dict):
         return ActionResult.error(cc.CL_UNEXPECTED, "organization endpoint returned an unexpected shape.")
-    return ActionResult.ok(OrganizationRecord(
+    return ActionResult.success(OrganizationRecord(
         id=str(body.get("id") or body.get("organization_id") or ""),
         name=body.get("name") or "",
         raw=body,
-    ))
+    ), summary="Organization retrieved.")
 
 
 @chat.function(
@@ -87,7 +87,7 @@ async def list_users(ctx, params: ListUsersParams) -> ActionResult:
     if params.query.strip():
         q = params.query.strip().lower()
         users = [u for u in users if q in u.name.lower() or q in (u.email or "").lower()]
-    return ActionResult.ok(UserList(users=users[: params.limit], count=len(users)))
+    return ActionResult.success(UserList(users=users[: params.limit], count=len(users)), summary="Users listed.")
 
 
 @chat.function(
@@ -107,7 +107,7 @@ async def get_user(ctx, params: UserIdParams) -> ActionResult:
     body = data.get("data") if isinstance(data, dict) and isinstance(data.get("data"), dict) else data
     if not isinstance(body, dict):
         return ActionResult.error(cc.CL_UNEXPECTED, "user endpoint returned an unexpected shape.")
-    return ActionResult.ok(_user(body))
+    return ActionResult.success(_user(body), summary="User retrieved.")
 
 
 @chat.function(
@@ -125,7 +125,7 @@ async def list_teams(ctx, params: ListTeamsParams) -> ActionResult:
     except cc.CloverleafError as exc:
         return ActionResult.error(exc.code, exc.message)
     teams = [_team(t) for t in _items(data) if isinstance(t, dict)]
-    return ActionResult.ok(TeamList(teams=teams[: params.limit], count=len(teams)))
+    return ActionResult.success(TeamList(teams=teams[: params.limit], count=len(teams)), summary="Teams listed.")
 
 
 @chat.function(
@@ -145,4 +145,4 @@ async def get_team(ctx, params: TeamIdParams) -> ActionResult:
     body = data.get("data") if isinstance(data, dict) and isinstance(data.get("data"), dict) else data
     if not isinstance(body, dict):
         return ActionResult.error(cc.CL_UNEXPECTED, "team endpoint returned an unexpected shape.")
-    return ActionResult.ok(_team(body))
+    return ActionResult.success(_team(body), summary="Team retrieved.")

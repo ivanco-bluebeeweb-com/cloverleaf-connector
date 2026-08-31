@@ -45,10 +45,10 @@ async def get_org_health_report(ctx, params: ReportParams) -> ActionResult:
         team_count = 0
         notes.append("Teams endpoint not reachable with these credentials; count omitted.")
 
-    return ActionResult.ok(OrgHealthReport(
+    return ActionResult.success(OrgHealthReport(
         organization_name=org_name,
         user_count=user_count,
         team_count=team_count,
         token_live=True,
         notes=notes,
-    ))
+    ), summary="Org health report retrieved.")

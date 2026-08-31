@@ -85,10 +85,10 @@ async def connect_cloverleaf(ctx, params: ConnectCloverleafParams) -> ActionResu
         if params.label.strip():
             existing["label"] = params.label.strip()
         await _save_connections(ctx, conns)
-        return ActionResult.ok(ConnectCloverleafResult(
+        return ActionResult.success(ConnectCloverleafResult(
             connected=True, connection_id=existing["id"],
             label=existing.get("label", ""), organization_name=org_name,
-        ))
+        ), summary="Cloverleaf connected.")
     rec = {
         "id": uuid.uuid4().hex[:12],
         "label": params.label.strip() or org_name or "Cloverleaf organization",
@@ -97,9 +97,9 @@ async def connect_cloverleaf(ctx, params: ConnectCloverleafParams) -> ActionResu
     }
     conns.append(rec)
     await _save_connections(ctx, conns)
-    return ActionResult.ok(ConnectCloverleafResult(
+    return ActionResult.success(ConnectCloverleafResult(
         connected=True, connection_id=rec["id"], label=rec["label"], organization_name=org_name,
-    ))
+    ), summary="Cloverleaf connected.")
 
 
 @chat.function(
@@ -118,7 +118,7 @@ async def list_connections(ctx, params: ConnectionIdParams) -> ActionResult:
                          client_id_masked=_mask(c.get("client_id", "")))
         for c in conns
     ]
-    return ActionResult.ok(ConnectionList(connections=records, count=len(records)))
+    return ActionResult.success(ConnectionList(connections=records, count=len(records)), summary="Connections listed.")
 
 
 @chat.function(
@@ -140,4 +140,4 @@ async def disconnect_cloverleaf(ctx, params: ConnectionIdParams) -> ActionResult
     if len(remaining) == len(conns):
         return ActionResult.error(cc.CL_NOT_FOUND, f"No saved connection with id '{target}'.")
     await _save_connections(ctx, remaining)
-    return ActionResult.ok(DeleteResult(deleted=True, connection_id=target))
+    return ActionResult.success(DeleteResult(deleted=True, connection_id=target), summary="Cloverleaf disconnected.")
