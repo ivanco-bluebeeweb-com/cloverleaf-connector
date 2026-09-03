@@ -44,6 +44,9 @@ def _help_modal() -> ui.UINode:
 
 
 def _connect_form() -> ui.UINode:
+    ui.Button("Sign in with Cloverleaf (OIDC / SSO)", variant="primary", size="sm", full_width=True, icon="login"),
+    ui.Divider(),
+    ui.Text("Or connect via Client Credentials", variant="caption"),
     return ui.Form(
         action="__tool__connect_cloverleaf",
         submit_label="Connect Cloverleaf",
