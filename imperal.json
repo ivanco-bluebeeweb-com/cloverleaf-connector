@@ -1,6 +1,6 @@
 {
   "manifest_schema_version": 3,
-  "sdk_version": "5.13.1",
+  "sdk_version": "6.21.0",
   "app_id": "cloverleaf-connector",
   "version": "0.1.0",
   "name": "Cloverleaf",
@@ -633,7 +633,7 @@
   "signals": [],
   "schedules": [],
   "required_scopes": [],
-  "icon_size_bytes": 1276,
+  "icon_size_bytes": 1337,
   "lifecycle": {
     "health_check": {
       "interval_sec": 60
@@ -652,22 +652,15 @@
   ],
   "panels": [
     {
-      "panel_id": "secrets",
-      "slot": "right",
-      "title": "Secrets",
-      "tree": {},
-      "icon": "KeyRound",
-      "refresh": "manual",
-      "center_overlay": false
-    },
-    {
       "panel_id": "cloverleaf_connect",
       "slot": "left",
       "title": "Cloverleaf",
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     },
     {
       "panel_id": "cloverleaf_settings",
@@ -676,7 +669,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     },
     {
       "panel_id": "cloverleaf_secrets",
@@ -685,7 +680,31 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     }
-  ]
+  ],
+  "pricing": {
+    "model": "per_action",
+    "currency": "credits",
+    "monthly_price": 0,
+    "free_tools": [
+      "connect_cloverleaf",
+      "list_connections",
+      "disconnect_cloverleaf"
+    ],
+    "tool_prices": {
+      "connect_cloverleaf": 0,
+      "list_connections": 0,
+      "disconnect_cloverleaf": 0,
+      "get_organization": 8,
+      "list_users": 8,
+      "get_user": 8,
+      "list_teams": 8,
+      "get_team": 8,
+      "get_org_health_report": 8
+    },
+    "notes": "Standard platform scale {0, 8, 16, 20, 40}. 0 = access setup and harmless discovery. 8 = read/list/search. 16 = standard single mutation/CRUD. 20 = bulk or heavy audit operation."
+  }
 }
